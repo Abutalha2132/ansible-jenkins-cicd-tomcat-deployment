@@ -1,0 +1,62 @@
+pipeline {
+    agent any 
+    
+    stages {
+        stage('checkout') {
+            steps {
+                git 'https://github.com/ReyazShaik/java-project-maven-new.git'
+            }
+        }
+
+        stage('Build') {
+            steps {
+                sh 'mvn compile'
+            }
+        }
+
+        stage('test') {
+            steps {
+                sh 'mvn test'
+            }
+        }
+
+        stage('Sonar') {
+            steps {
+                withSonarQubeEnv('sonar') {
+                    sh 'mvn org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar -Dsonar.projectKey=hotstar'
+                }
+            }
+        }
+
+        stage('Artifacts') {
+            steps {
+                sh 'mvn clean package'
+            }
+        }
+        stage('nexus') {
+            steps {
+                nexusArtifactUploader(
+                    nexusVersion: 'nexus3',
+                    protocol: 'http',
+                    nexusUrl: '15.134.144.137:8081',
+                    groupId: 'in.reyaz',
+                    version: '8.3.3-SNAPSHOT',
+                    repository: 'hotstar',
+                    credentialsId: 'nexus',
+                    artifacts: [
+                        [
+                            artifactId: 'myapp',
+                            classifier: '',
+                            file: 'target/myapp.war',
+                            type: 'war'
+                        ]
+                    ]
+                )
+            }
+        }
+        stage('Run Ansible Playbook') {
+            steps {
+                ansiblePlaybook credentialsId: 'linuxcreds', disableHostKeyChecking: true, installation: 'ansible', inventory: '/etc/ansible/hosts', playbook: '/etc/ansible/deploy.yml', vaultTmpPath: ''
+            }
+        }    }
+}
