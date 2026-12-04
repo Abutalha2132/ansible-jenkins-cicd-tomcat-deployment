@@ -104,4 +104,4 @@ Ansible_Jenkins_Project/
 
 ## Author
 
-**Abutalha**, MCA graduate focused on cloud, DevOps and data. [GitHub](https://github.com/) · [LinkedIn](https://www.linkedin.com/)
+**Abutalha**, MCA graduate focused on cloud, DevOps and data. [GitHub](https://github.com/Abutalha2132) · [LinkedIn](https://www.linkedin.com/in/parkote-abutalha)
